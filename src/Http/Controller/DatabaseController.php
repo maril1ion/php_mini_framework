@@ -6,10 +6,14 @@ namespace App\Http\Controller;
 use App\Http\Response;
 use App\Http\Route\Route;
 use App\Http\Request;
-use App\Database\Database;
+use App\Repository\PdoUserRepository;
+use App\Repository\UserRepositoryInterface;
+use App\Entity\User;
 final class DatabaseController
 {
-	public function __construct(private Database $database) {}
+	public function __construct(
+		private UserRepositoryInterface $userRepository,
+	) {}
 
 	/**
 	 * @param array<string,string> $params
@@ -17,23 +21,50 @@ final class DatabaseController
 	#[Route(path: '/database', methods: ['GET'])]
 	public function show(Request $request, array $params): Response
 	{
-		$tableName = 'users';
-		$this->database->execute(
-			"CREATE TABLE IF NOT EXISTS $tableName (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL, email TEXT NOT NULL);",
-		);
-		$this->database->query(
-			"INSERT INTO $tableName (name, email) VALUES (:name, :email);",
-			[
-				':name' => 'Marillion',
-				':email' => 'maril@mail.com',
-			],
-		);
-		$data = $this->database->query("SELECT * FROM $tableName");
+
+		$user = $this->userRepository->findAll();
+		if ($user === null) {
+			return Response::json(['error' => 'User not found'], 404);
+		}
 		$params = [
-			'name' => 'Database',
-			'status' => 'ok',
-			'message' => $data,
+			'all' => $user
 		];
 		return Response::json($params);
 	}
+
+	#[Route(path: '/user/create', methods: ['POST'])]
+	public function store(Request $request, array $params): Response
+	{
+		$name = $request->post('name');
+		$email = $request->post('email');
+
+		if ($name === null || $email === null) {
+			return Response::json(['error' => 'Invalid data'], 400);
+		}
+
+		$newUser = new User(null, $name, $email);
+		$this -> userRepository -> save($newUser);
+		return Response::json(['message' => 'User created ' . $name], 201);
+	}
+
+#[Route(path: '/user/name/{name}', methods: ['GET'])]
+	public function findByNanme(Request $request, array $params): Response
+	{
+		$name = $params['name'] ?? null;
+		if ($name === null) {
+			return Response::json(['error' => 'Parameter "name" is required'], 400);
+		}
+
+		$user = $this->userRepository->findByName($name);
+		if ($user === null) {
+			return Response::json(['error' => 'User not found'], 404);
+		}
+		$params = [
+			'id' => $user -> getId(),
+			'name' => $user -> getName(),
+			'email' => $user -> getEmail()
+		];
+		return Response::json($params);
+	}
+
 }

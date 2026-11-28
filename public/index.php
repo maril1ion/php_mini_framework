@@ -8,19 +8,32 @@ use App\Http\Controller\GetController;
 use App\Http\Container\Container;
 use App\Database\Database;
 use App\Http\Controller\DatabaseController;
+use App\Repository\PdoUserRepository;
+use App\Repository\UserRepositoryInterface;
+use App\Entity\DatabaseInitilization;
+
 require __DIR__ . '/../vendor/autoload.php';
 $request = Request::fromGlobals();
 $container = new Container();
-$container->set(PDO::class, fn() => new PDO('sqlite::memory:'));
-$container->set(Database::class, function ($c) {
-	return new Database($c->get(PDO::class));
+$container->set(PDO::class, function () {
+    $dbPath = __DIR__ . '/../var/database.sqlite';
+    $pdo = new PDO('sqlite:' . $dbPath);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    return $pdo;
 });
+$container->set(Database::class, function ($c) {return new Database($c->get(PDO::class));});
+$container->set(UserRepositoryInterface::class, fn($c) => $c->get(PdoUserRepository::class));
+
+$initializer = new DatabaseInitilization($container->get(PDO::class));
+$initializer->init();
 $router = new Router($container);
 $router->registerController([
 	UserController::class,
 	PostController::class,
 	GetController::class,
 	DatabaseController::class,
+
 ]);
 $response = $router->dispatch($request);
 $response->send();

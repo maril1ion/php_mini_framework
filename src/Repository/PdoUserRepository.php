@@ -14,6 +14,10 @@ final class PdoUserRepository implements UserRepositoryInterface
 	}
 	private function mapToFind(string $valueSQL, string|int $value): ?User
 	{
+		$allowedColumns = ['id', 'name', 'email'];
+		if (!in_array($valueSQL, $allowedColumns, true)) {
+    throw new \InvalidArgumentException("Invalid column name: $valueSQL");
+		}else{
 		$row = $this->database->query(
 			"SELECT * FROM users WHERE $valueSQL = :$valueSQL;",
 			[
@@ -24,7 +28,8 @@ final class PdoUserRepository implements UserRepositoryInterface
 			return null;
 		}
 		$userData = $row[0];
-		return new User($userData['id'], $userData['name'], $userData['email']);
+		return $this->hydrate($userData);
+		}
 	}
 	public function findById(int $id): ?User
 	{
@@ -39,14 +44,21 @@ final class PdoUserRepository implements UserRepositoryInterface
 	{
 		return $this->mapToFind('email', $email);
 	}
+
+	private function hydrate(array $data): User
+	{
+		return new User((int) $data['id'], $data['name'], $data['email']);
+	}
 	public function findAll(): array
 	{
-		$array = [];
+		$users = [];
 		$row = $this->database->query('SELECT * FROM users');
-		foreach ($row as $item => $value)
-		{
-			return $value;
+		foreach ($row as $newUserObject) {
+
+			$users[] = $this->hydrate($newUserObject);
+
 		}
+		return $users;
 	}
 	public function save(User $user): void
 	{
