@@ -21,17 +21,18 @@ final class DatabaseController
 	#[Route(path: '/database', methods: ['GET'])]
 	public function show(Request $request, array $params): Response
 	{
-
 		$user = $this->userRepository->findAll();
-		if ($user === null) {
+		if ($user === []) {
 			return Response::json(['error' => 'User not found'], 404);
 		}
 		$params = [
-			'all' => $user
+			'all' => $user,
 		];
 		return Response::json($params);
 	}
-
+	/**
+	 * @param array<string,string> $params
+	 */
 	#[Route(path: '/user/create', methods: ['POST'])]
 	public function store(Request $request, array $params): Response
 	{
@@ -43,11 +44,13 @@ final class DatabaseController
 		}
 
 		$newUser = new User(null, $name, $email);
-		$this -> userRepository -> save($newUser);
+		$this->userRepository->save($newUser);
 		return Response::json(['message' => 'User created ' . $name], 201);
 	}
-
-#[Route(path: '/user/name/{name}', methods: ['GET'])]
+	/**
+	 * @param array<string,string> $params
+	 */
+	#[Route(path: '/user/name/{name}', methods: ['GET'])]
 	public function findByNanme(Request $request, array $params): Response
 	{
 		$name = $params['name'] ?? null;
@@ -60,11 +63,10 @@ final class DatabaseController
 			return Response::json(['error' => 'User not found'], 404);
 		}
 		$params = [
-			'id' => $user -> getId(),
-			'name' => $user -> getName(),
-			'email' => $user -> getEmail()
+			'id' => $user->getId(),
+			'name' => $user->getName(),
+			'email' => $user->getEmail(),
 		];
 		return Response::json($params);
 	}
-
 }

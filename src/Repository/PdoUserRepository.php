@@ -44,7 +44,10 @@ final class PdoUserRepository implements UserRepositoryInterface
 	{
 		return $this->mapToFind('email', $email);
 	}
-
+	/**
+ *
+ * @param array<string,string> $data
+ */
 	private function hydrate(array $data): User
 	{
 		return new User((int) $data['id'], $data['name'], $data['email']);

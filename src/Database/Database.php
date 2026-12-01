@@ -9,14 +9,23 @@ final class Database
 	public function __construct(PDO $pdo) {
 		$this-> pdo = $pdo;
 	}
-
+	/**
+ * @param array<string, string|int> $params
+ * @return list<array<string, string>>
+ */
 	public function query(string $sql, array $params = []): array
 	{
 		$pdo = $this->pdo;
 		$stmt = $pdo->prepare($sql);
 		$stmt->execute($params);
-		return $stmt->fetchAll();
+
+		/** @var list<array<string, string>> $rows */
+$rows =  $stmt->fetchAll();
+		return  $rows;
 	}
+	/**
+ * @param array<string, string|int> $params
+ */
 	public function execute(string $sql, array $params = []): int
 	{
 		$pdo = $this->pdo;
