@@ -9,7 +9,7 @@ use App\Http\Container\Container;
 use App\Database\Database;
 use App\Http\Controller\DatabaseController;
 use App\Repository\PdoUserRepository;
-use App\Repository\UserRepositoryInterface;
+use App\Repository\Inteface\UserRepositoryInterface;
 use App\Entity\DatabaseInitilization;
 
 require __DIR__ . '/../vendor/autoload.php';

@@ -7,7 +7,7 @@ use App\Http\Response;
 use App\Http\Route\Route;
 use App\Http\Request;
 use App\Repository\PdoUserRepository;
-use App\Repository\UserRepositoryInterface;
+use App\Repository\Inteface\UserRepositoryInterface;
 use App\Entity\User;
 final class DatabaseController
 {

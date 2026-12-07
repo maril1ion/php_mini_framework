@@ -2,19 +2,15 @@
 declare(strict_types=1);
 namespace App\Repository;
 use App\Database\Database;
-use App\Repository\DeviceRepositoryInterface;
+use App\Repository\Interface\DeviceRepositoryInterface;
 use App\Entity\Device;
-class PdoDeviceRepository implements DeviceRepositoryInterface
+class PdoDeviceRepository extends AbstractRepository implements
+	DeviceRepositoryInterface
 {
-	private Database $database;
-	public function __construct(Database $database)
+	private string $tableName = 'devices';
+	private function allowedColumns(): array
 	{
-		return $this->database;
-	}
-
-	private function mapToFind(string $valueSQL, string|int $value): ?Device
-	{
-		$allowedColumns = [
+		return $this->getAllowedColumns([
 			'id',
 			'name',
 			'location',
@@ -22,27 +18,10 @@ class PdoDeviceRepository implements DeviceRepositoryInterface
 			'owner',
 			'taken_by',
 			'created_at',
-		];
-		if (!in_array($valueSQL, $allowedColumns, true)) {
-			throw new \InvalidArgumentException(
-				"Invalid device not found: $valueSQL",
-			);
-		} else {
-			$row = $this->database->query(
-				"SELECT * FROM devices WHERE $valueSQL = :$valueSQL;",
-				[
-					":{$valueSQL}" => $value,
-				],
-			);
-		}
-		if (empty($row)) {
-			return null;
-		}
-		$data = $row[0];
-		return $this->hydrate($data);
+		]);
 	}
 
-	private function hydrate(array $data): Device
+	protected function hydrate(array $data): Device
 	{
 		return new Device(
 			(int) $data['id'],
@@ -56,41 +35,39 @@ class PdoDeviceRepository implements DeviceRepositoryInterface
 	}
 	public function findById(int $id): ?Device
 	{
-		return $this->mapToFind('id', $id);
+		return $this->mapToFind($this->tableName, $id, 'id', $this->allowedColumns());
 	}
 	public function findByName(string $name): ?Device
 	{
-		return $this->mapToFind('name', $name);
+		return $this->mapToFind($this->tableName, $name, 'name', $this->allowedColumns());
 	}
 	public function findByLocation(string $location): ?Device
 	{
-		return $this->mapToFind('location', $location);
+		return $this->mapToFind($this->tableName, $location, 'location', $this->allowedColumns());
 	}
 	public function findByStatus(string $status): ?Device
 	{
-		return $this->mapToFind('status', $status = 'active');
+		return $this->mapToFind($this->tableName, $status, 'status', $this->allowedColumns());
 	}
 	public function findByOwner(string $owner): ?Device
 	{
-		return $this->mapToFind('owner', $owner);
+
+		return $this->mapToFind($this->tableName, $owner, 'owner', $this->allowedColumns());
+
 	}
 	public function findByTakenBy(?string $taken_by): ?Device
 	{
-		return $this->mapToFind('taken_by', $taken_by = '');
+
+		return $this->mapToFind($this->tableName, $taken_by = '', 'taken_by', $this->allowedColumns());
+
 	}
 	public function findCreatedAt(?string $createdAt): ?Device
 	{
-		return $this->mapToFind('created_at', $createdAt = '');
+
+		return $this->mapToFind($this->tableName, $createdAt = '', 'created_at', $this->allowedColumns());
+
 	}
-	public function findAll(): array
-	{
-		$devices = [];
-		$row = $this->database->query('SELECT * FROM devices');
-		foreach ($row as $newObject) {
-			$devices[] = $this->hydrate($newObject);
-		}
-		return $devices;
-	}
+
 	public function save(Device $device): void {}
 	public function delete(int $int): void {}
 }

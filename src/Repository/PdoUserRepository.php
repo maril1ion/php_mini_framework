@@ -1,68 +1,37 @@
 <?php
 declare(strict_types=1);
 namespace App\Repository;
-use App\Repository\UserRepositoryInterface;
+use App\Repository\Inteface\UserRepositoryInterface;
 use App\Entity\User;
-use App\Database\Database;
-
-final class PdoUserRepository implements UserRepositoryInterface
+use App\Repository\AbstractRepository;
+final class PdoUserRepository extends AbstractRepository implements UserRepositoryInterface
 {
-	private Database $database;
-	public function __construct(Database $database)
+	private function allowedColumns(): array
 	{
-		$this->database = $database;
-	}
-	private function mapToFind(string $valueSQL, string|int $value): ?User
-	{
-		$allowedColumns = ['id', 'name', 'email'];
-		if (!in_array($valueSQL, $allowedColumns, true)) {
-    throw new \InvalidArgumentException("Invalid column name: $valueSQL");
-		}else{
-		$row = $this->database->query(
-			"SELECT * FROM users WHERE $valueSQL = :$valueSQL;",
-			[
-				":{$valueSQL}" => $value,
-			],
-		);
-		if (empty($row)) {
-			return null;
-		}
-		$userData = $row[0];
-		return $this->hydrate($userData);
-		}
+		return $this->getAllowedColumns(['id', 'name', 'email']);
 	}
 	public function findById(int $id): ?User
 	{
-		return $this->mapToFind('id', $id);
+		return $this->mapToFind('users', $id, 'id', $this->allowedColumns());
 	}
 
 	public function findByName(string $name): ?User
 	{
-		return $this->mapToFind('name', $name);
+			return $this->mapToFind('users', $name, 'name', ['id', 'name', 'email']);
 	}
 	public function findByEmail(string $email): ?User
 	{
-		return $this->mapToFind('email', $email);
+		return $this->mapToFind('users', $email, 'email', $this->allowedColumns());
 	}
 	/**
  *
  * @param array<string,string> $data
  */
-	private function hydrate(array $data): User
+	protected function hydrate(array $data): User
 	{
-		return new User((int) $data['id'], $data['name'], $data['email']);
+			return new User((int) $data['id'], $data['name'], $data['email']);
 	}
-	public function findAll(): array
-	{
-		$users = [];
-		$row = $this->database->query('SELECT * FROM users');
-		foreach ($row as $newUserObject) {
 
-			$users[] = $this->hydrate($newUserObject);
-
-		}
-		return $users;
-	}
 	public function save(User $user): void
 	{
 		$userId = $user->getId();
