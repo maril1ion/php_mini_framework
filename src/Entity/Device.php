@@ -7,10 +7,11 @@ final class Device
 		private readonly ?int $id,
 		private readonly string $name,
 		private readonly string $location,
-		private readonly string $status = 'active',
+		private readonly string $status,
 		private readonly string $owner,
 		private readonly ?string $taken_by,
-		private readonly string $created_at
+		public string $created_at
+
 	) {}
 	public function getId(): ?int
 	{
@@ -38,7 +39,7 @@ final class Device
 	{
 		return $this->taken_by;
 	}
-	public function getCreatedAt(): ?string
+	public function getCreatedAt()
 	{
 		return $this->created_at;
 	}
