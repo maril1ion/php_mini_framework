@@ -16,18 +16,18 @@ abstract class AbstractRepository
 		return $this->allowedColumns = $allowedColumns;
 	}
 	public function mapToFind(
-	string $table,
+		string $table,
 		mixed $value,
-		string $valueSQL,
+		string $column,
 		array $allowedColumns,
 	): ?object {
-		if (!in_array($valueSQL, $allowedColumns, true)) {
-			throw new \InvalidArgumentException("Invalid column name: $valueSQL");
+		if (!in_array($column, $allowedColumns, true)) {
+			throw new \InvalidArgumentException("Invalid column name: $column");
 		} else {
 			$row = $this->database->query(
-				"SELECT * FROM $table WHERE $valueSQL = :$valueSQL;",
+				"SELECT * FROM $table WHERE $column = :$column;",
 				[
-					":{$valueSQL}" => $value,
+					":{$column}" => $value,
 				],
 			);
 			if (empty($row)) {
@@ -37,10 +37,10 @@ abstract class AbstractRepository
 			return $this->hydrate($userData);
 		}
 	}
-	public function findAll(): array
+	public function findByAll(string $table): array
 	{
 		$data = [];
-		$row = $this->database->query('SELECT * FROM users');
+		$row = $this->database->query('SELECT * FROM ' . $table);
 		foreach ($row as $newUserObject) {
 
 			$data[] = $this->hydrate($newUserObject);

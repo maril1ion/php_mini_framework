@@ -1,15 +1,23 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Repository;
+
 use App\Repository\Interface\DeviceRepositoryInterface;
 use App\Entity\Device;
+use PDOException;
 
 class PdoDeviceRepository extends AbstractRepository implements
 	DeviceRepositoryInterface
 {
-	private function getTableName (): string {
+	private function getTableName(): string
+	{
 		return 'devices';
 	}
+	/*
+	* @return array<string>
+	*/
 	private function allowedColumns(): array
 	{
 		return $this->getAllowedColumns([
@@ -26,13 +34,13 @@ class PdoDeviceRepository extends AbstractRepository implements
 	protected function hydrate(array $data): Device
 	{
 		return new Device(
-		isset($data['id']) ? (int) $data['id'] : null,
-		(string) ($data['name'] ?? ''),
-		(string) ($data['location'] ?? ''),
-		(string) ($data['status'] ?? 'active'),
-		(string) ($data['owner'] ?? ''),
-		isset($data['taken_by']) ? (string) $data['taken_by'] : null,
-		(string) ($data['created_at'] ?? ''),
+			isset($data['id']) ? (int) $data['id'] : null,
+			(string) ($data['name'] ?? ''),
+			(string) ($data['location'] ?? ''),
+			(string) ($data['status'] ?? 'active'),
+			(string) ($data['owner'] ?? ''),
+			isset($data['taken_by']) ? (string) $data['taken_by'] : null,
+			(string) ($data['created_at'] ?? ''),
 		);
 	}
 	public function findById(int $id): ?Device
@@ -55,19 +63,21 @@ class PdoDeviceRepository extends AbstractRepository implements
 	{
 
 		return $this->mapToFind($this->getTableName(), $owner, 'owner', $this->allowedColumns());
-
 	}
 	public function findByTakenBy(?string $taken_by): ?Device
 	{
 
 		return $this->mapToFind($this->getTableName(), $taken_by = '', 'taken_by', $this->allowedColumns());
-
 	}
 	public function findCreatedAt(?string $createdAt): ?Device
 	{
 
 		return $this->mapToFind($this->getTableName(), $createdAt = '', 'created_at', $this->allowedColumns());
+	}
 
+	public function findAll (string $table): array
+	{
+		return $this->findByAll($table);
 	}
 
 	public function save(Device $device): void
@@ -79,7 +89,7 @@ class PdoDeviceRepository extends AbstractRepository implements
 					':id' => $device->getId(),
 					':name' => $device->getName(),
 					':location' => $device->getLocation(),
-					':status' => $device ->getStatus(),
+					':status' => $device->getStatus(),
 					':owner' => $device->getOwner(),
 					':taken_by' => $device->getTakenBy(),
 					':created_at' => $device->getCreatedAt(),
@@ -91,7 +101,7 @@ class PdoDeviceRepository extends AbstractRepository implements
 				[
 					':name' => $device->getName(),
 					':location' => $device->getLocation(),
-					':status' => $device ->getStatus(),
+					':status' => $device->getStatus(),
 					':owner' => $device->getOwner(),
 					':taken_by' => $device->getTakenBy(),
 					':created_at' => $device->getCreatedAt(),

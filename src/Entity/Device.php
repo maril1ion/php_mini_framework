@@ -1,7 +1,10 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Entity;
-final class Device
+
+final class Device implements \JsonSerializable
 {
 	public function __construct(
 		private readonly ?int $id,
@@ -10,7 +13,7 @@ final class Device
 		private readonly string $status,
 		private readonly string $owner,
 		private readonly ?string $taken_by,
-		public string $created_at
+		private string $created_at
 
 	) {}
 	public function getId(): ?int
@@ -42,5 +45,18 @@ final class Device
 	public function getCreatedAt()
 	{
 		return $this->created_at;
+	}
+
+	public function jsonSerialize(): array
+	{
+		return [
+			'id'         => $this->id,
+			'name'       => $this->name,
+			'location'   => $this->location,
+			'status'     => $this->status,
+			'owner'      => $this->owner,
+			'taken_by'   => $this->taken_by,
+			'created_at' => $this->created_at,
+		];
 	}
 }

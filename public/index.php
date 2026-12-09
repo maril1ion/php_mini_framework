@@ -38,7 +38,7 @@ $router->registerController([
 	UserController::class,
 	PostController::class,
 	GetController::class,
-	DatabaseController::class,
+	// DatabaseController::class,
 	GridPulseDatabaseController::class
 ]);
 $response = $router->dispatch($request);

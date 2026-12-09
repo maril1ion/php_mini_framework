@@ -8,6 +8,7 @@ use App\Http\Response;
 use App\Http\Route\Route;
 use App\Http\Request;
 use App\Repository\Interface\DeviceRepositoryInterface;
+use PDOException;
 
 final class GridPulseDatabaseController
 {
@@ -18,10 +19,10 @@ final class GridPulseDatabaseController
 	/**
 	 * @param array<string,string> $params
 	 */
-	#[Route(path: '/database/gridpulse', methods: ['GET'])]
+	#[Route(path: '/gridpulse', methods: ['GET'])]
 	public function show(Request $request, array $params): Response
 	{
-		$user = $this->deviceRepository->findAll();
+		$user = $this->deviceRepository->findAll('devices');
 		if ($user === []) {
 			return Response::json(['error' => 'User not found'], 404);
 		}
@@ -49,13 +50,17 @@ final class GridPulseDatabaseController
 		}
 
 		$newUser = new Device(null, $name, $location, $status, $owner, null, $created_at);
+		try {
 		$this->deviceRepository->save($newUser);
+		}catch(PDOException $e) {
+			return Response::json(['error' => 'User was created', 400]);
+		}
 		return Response::json(['message' => 'User created ' . $name], 201);
 	}
 	/**
 	 * @param array<string,string> $params
 	 */
-	#[Route(path: '/device/name/{name}', methods: ['GET'])]
+	#[Route(path: '/devices/name/{name}', methods: ['GET'])]
 	public function findByNanme(Request $request, array $params): Response
 	{
 		$name = $params['name'] ?? null;
