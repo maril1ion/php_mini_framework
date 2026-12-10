@@ -41,10 +41,15 @@ final class GridPulseDatabaseController
 		$name = $request->post('name');
 		$location = $request->post('location');
 		$status = $request->post('status');
+		if (empty($status)) {
+    $status = 'active';
+		}
 		$owner = $request->post('owner');
 		$taken_by = $request->post('taken_by');
-		$created_at = $request->post('created_at');
-
+		$created_input = $request->post('created_at');
+		$created_at = $created_input
+    ? new \DateTimeImmutable($created_input)
+    : new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 		if ($name === null || $location === null || $status === null || $owner === null) {
 			return Response::json(['error' => 'Invalid data'], 400);
 		}

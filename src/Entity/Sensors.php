@@ -11,7 +11,7 @@ final class Sensors
 		private readonly ?float $critical_threshold,
 		private readonly ?string $last_seen_at,
 		private readonly ?string $last_seen_manual,
-		private readonly string $created_at,
+		private readonly \DateTimeImmutable $created_at,
 		private readonly int $device_id,
 	)
 	{
@@ -48,7 +48,7 @@ final class Sensors
 	}
 	public function getCreatedAt (): string
 	{
-		return $this -> created_at;
+		return $this->created_at->format('Y-m-d H:i:s');
 	}
 	public function getDeviceId (): int
 	{
