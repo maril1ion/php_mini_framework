@@ -16,7 +16,7 @@ interface SensorsRepositoryInterface
 	public function findByLastSeenAt(?string $last_seen_at): ?Sensors;
 	public function findByLastSeenManual(?string $last_seen_manual): ?Sensors;
 	public function findByCreatedAt(string $created_at): ?Sensors;
-	public function findByIdDevices(int $id): ?Device;
+	public function findByDeviceId(int $id): ?Sensors;
 	public function findAll(string $table): array;
 public function findWithDevice(int $id): ?array;
 	public function save(Sensors $sensors): void;

@@ -6,7 +6,6 @@ namespace App\Repository;
 
 use App\Repository\Interface\DeviceRepositoryInterface;
 use App\Entity\Device;
-use PDOException;
 
 final class PdoDeviceRepository extends AbstractRepository implements
 	DeviceRepositoryInterface
@@ -103,7 +102,7 @@ final class PdoDeviceRepository extends AbstractRepository implements
 	{
 		return $this->mapToFind(
 			$this->getTableName(),
-			$createdAt = '',
+			$createdAt,
 			'created_at',
 			$this->allowedColumns(),
 		);
