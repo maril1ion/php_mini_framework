@@ -8,13 +8,12 @@ use App\Http\Controller\GetController;
 use App\Http\Container\Container;
 use App\Database\Database;
 use App\Database\GridPulseInitializer;
-use App\Http\Controller\DatabaseController;
-use App\Repository\PdoUserRepository;
-use App\Repository\Interface\UserRepositoryInterface;
-use App\Entity\DatabaseInitilization;
-use App\Http\Controller\GridPulseDatabaseController;
+use App\Http\Controller\DeviceDatabaseController;
+use App\Http\Controller\SensorDatabaseController;
 use App\Repository\Interface\DeviceRepositoryInterface;
+use App\Repository\Interface\SensorsRepositoryInterface;
 use App\Repository\PdoDeviceRepository;
+use App\Repository\PdoSensorRepository;
 
 require __DIR__ . '/../vendor/autoload.php';
 $request = Request::fromGlobals();
@@ -27,10 +26,9 @@ $container->set(PDO::class, function () {
     return $pdo;
 });
 $container->set(Database::class, function ($c) {return new Database($c->get(PDO::class));});
-$container->set(UserRepositoryInterface::class, fn($c) => $c->get(PdoUserRepository::class));
 $container->set(DeviceRepositoryInterface::class, fn($c) => $c->get(PdoDeviceRepository::class));
+$container->set(SensorsRepositoryInterface::class, fn($c) => $c->get(PdoSensorRepository::class));
 
-$initializer = new DatabaseInitilization($container->get(PDO::class));
 $initializer = new GridPulseInitializer($container->get(PDO::class));
 $initializer->init();
 $router = new Router($container);
@@ -38,8 +36,8 @@ $router->registerController([
 	UserController::class,
 	PostController::class,
 	GetController::class,
-	// DatabaseController::class,
-	GridPulseDatabaseController::class
+	DeviceDatabaseController::class,
+	SensorDatabaseController::class
 ]);
 $response = $router->dispatch($request);
 $response->send();

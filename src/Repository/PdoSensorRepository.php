@@ -71,6 +71,10 @@ final class PdoSensorRepository extends AbstractRepository implements
 			$this->allowedColumns(),
 		);
 	}
+	public function findAllByName(string $name): array
+	{
+    return $this->mapToFindAll($this->getTableName(), $name, 'name', $this->allowedColumns());
+	}
 
 	public function findByUnit(string $unit): ?Sensors
 	{
@@ -115,7 +119,7 @@ final class PdoSensorRepository extends AbstractRepository implements
 		return $this->mapToFind(
 			$this->getTableName(),
 			$last_seen_manual,
-			'last_seen_at',
+			'last_seen_manual',
 			$this->allowedColumns(),
 		);
 	}
@@ -131,7 +135,7 @@ final class PdoSensorRepository extends AbstractRepository implements
 
 	public function findAll(string $table): array
 	{
-		return $this->findAll($table);
+		return $this->findByAll($table);
 	}
 	public function findWithDevice(int $id): ?array
 	{
@@ -168,21 +172,23 @@ final class PdoSensorRepository extends AbstractRepository implements
 					':last_seen_at' => $sensors->getLastSeenAt(),
 					':last_seen_manual' => $sensors->getLastSeenManual(),
 					':created_at' => $sensors->getCreatedAt(),
-					':device_id ' => $sensors->getCreatedAt(),
+					':device_id' => $sensors->getDeviceId(),
 				],
 			);
 		} else {
 			$this->database->execute(
 				'INSERT INTO ' .
 					$this->getTableName() .
-					' (name, location, status, owner, taken_by, created_at) VALUES (:name, :location, :status, :owner,:taken_by,:created_at);',
+					' (name, unit, warning_threshold, critical_threshold, last_seen_at, last_seen_manual, created_at, device_id) VALUES (:name, :unit, :warning_threshold, :critical_threshold, :last_seen_at, :last_seen_manual, :created_at, :device_id);',
 				[
-					':name' => $device->getName(),
-					':location' => $device->getLocation(),
-					':status' => $device->getStatus(),
-					':owner' => $device->getOwner(),
-					':taken_by' => $device->getTakenBy(),
-					':created_at' => $device->getCreatedAt(),
+					':name' => $sensors->getName(),
+					':unit' => $sensors->getUnit(),
+					':warning_threshold' => $sensors->getWarningThreshhold(),
+					':critical_threshold' => $sensors->getCriticalThreshhold(),
+					':last_seen_at' => $sensors->getLastSeenAt(),
+					':last_seen_manual' => $sensors->getLastSeenManual(),
+					':created_at' => $sensors->getCreatedAt(),
+					':device_id' => $sensors->getDeviceId(),
 				],
 			);
 		}

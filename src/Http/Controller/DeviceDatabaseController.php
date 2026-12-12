@@ -10,7 +10,7 @@ use App\Http\Request;
 use App\Repository\Interface\DeviceRepositoryInterface;
 use PDOException;
 
-final class GridPulseDatabaseController
+final class DeviceDatabaseController
 {
 	public function __construct(
 		private DeviceRepositoryInterface $deviceRepository,
@@ -19,7 +19,7 @@ final class GridPulseDatabaseController
 	/**
 	 * @param array<string,string> $params
 	 */
-	#[Route(path: '/gridpulse', methods: ['GET'])]
+	#[Route(path: '/devices', methods: ['GET'])]
 	public function show(Request $request, array $params): Response
 	{
 		$user = $this->deviceRepository->findAll('devices');
@@ -65,7 +65,7 @@ final class GridPulseDatabaseController
 	/**
 	 * @param array<string,string> $params
 	 */
-	#[Route(path: '/devices/name/{name}', methods: ['GET'])]
+	#[Route(path: '/devices/{name}', methods: ['GET'])]
 	public function findByNanme(Request $request, array $params): Response
 	{
 		$name = $params['name'] ?? null;

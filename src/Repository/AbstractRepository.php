@@ -37,6 +37,29 @@ abstract class AbstractRepository
 			return $this->hydrate($userData);
 		}
 	}
+
+	public function mapToFindAll(
+    string $table,
+    mixed $value,
+    string $column,
+    array $allowedColumns
+	): array {
+    if (!in_array($column, $allowedColumns, true)) {
+        throw new \InvalidArgumentException("Invalid column name: $column");
+    }
+
+    $rows = $this->database->query(
+        "SELECT * FROM {$table} WHERE {$column} = :{$column};",
+        [":{$column}" => $value]
+    );
+
+    $results = [];
+    foreach ($rows as $row) {
+        $results[] = $this->hydrate($row);
+    }
+
+    return $results; // Возвращает массив объектов!
+	}
 	public function findByAll(string $table): array
 	{
 		$data = [];
