@@ -2,7 +2,6 @@
 declare(strict_types=1);
 namespace App\Repository\Interface;
 
-use App\Entity\Device;
 use App\Entity\Sensors;
 
 interface SensorsRepositoryInterface
