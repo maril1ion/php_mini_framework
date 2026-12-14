@@ -12,7 +12,7 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 {
 	private function getTableName(): string
 	{
-		return 'telemtry_log';
+		return 'telemetry_log';
 	}
 	/*
 	 * @return array<string> allowedColumns
@@ -22,19 +22,18 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 		return $this->getAllowedColumns([
 			'id',
 			'value',
-			'recorder_at',
+			'recorded_at',
 			'sensor_id',
 		]);
 	}
-	protected function hydrate(array $data): 	TelemetryLog{
-		$recorderAtString = $data['recorder_at'] ?? 'now';
-		$recorderAt = new \DateTimeImmutable($recorderAtString);
+	protected function hydrate(array $data): TelemetryLog
+	{
+		$recordedAtString = $data['recorded_at'] ?? 'now';
+		$recordedAt = new \DateTimeImmutable($recordedAtString);
 		return new TelemetryLog(
 			isset($data['id']) ? (int) $data['id'] : null,
-			isset($data['value'])
-				? (float) $data['value']
-				: null,
-			$recorderAt,
+			isset($data['value']) ? (float) $data['value'] : null,
+			$recordedAt,
 			(int) ($data['sensor_id'] ?? 0),
 		);
 	}
@@ -47,7 +46,8 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 			$this->allowedColumns(),
 		);
 	}
-	public function findByValue(?float $value): ?TelemetryLog	{
+	public function findByValue(?float $value): ?TelemetryLog
+	{
 		return $this->mapToFind(
 			$this->getTableName(),
 			$value,
@@ -56,12 +56,12 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 		);
 	}
 
-	public function findByRecorderAt(string $recorded_at): ?TelemetryLog
+	public function findByRecordedAt(string $recorded_at): ?TelemetryLog
 	{
 		return $this->mapToFind(
 			$this->getTableName(),
 			$recorded_at,
-			'created_at',
+			'recorded_at',
 			$this->allowedColumns(),
 		);
 	}
@@ -95,31 +95,48 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 			$this->database->execute(
 				'UPDATE ' .
 					$this->getTableName() .
-					' SET value = :value, recorded_at = :recorded_at, sensor_id = :sensor_id, WHERE id = :id;',
+					' SET value = :value, recorded_at = :recorded_at, sensor_id = :sensor_id WHERE id = :id;',
 				[
 					':id' => $telemetry->getId(),
 					':value' => $telemetry->getValue(),
 					':recorded_at' => $telemetry->getRecorededAt(),
-					':sensor_id' => $telemetry->get(),
+					':sensor_id' => $telemetry->getSensorId(),
 				],
 			);
 		} else {
 			$this->database->execute(
 				'INSERT INTO ' .
 					$this->getTableName() .
-					' (name, unit, warning_threshold, critical_threshold, last_seen_at, last_seen_manual, created_at, device_id) VALUES (:name, :unit, :warning_threshold, :critical_threshold, :last_seen_at, :last_seen_manual, :created_at, :device_id);',
+					' (value, recorded_at, sensor_id) VALUES (:value, :recorded_at, :sensor_id);',
 				[
-					':name' => $sensors->getName(),
-					':unit' => $sensors->getUnit(),
-					':warning_threshold' => $sensors->getWarningThreshhold(),
-					':critical_threshold' => $sensors->getCriticalThreshhold(),
-					':last_seen_at' => $sensors->getLastSeenAt(),
-					':last_seen_manual' => $sensors->getLastSeenManual(),
-					':created_at' => $sensors->getCreatedAt(),
-					':device_id' => $sensors->getDeviceId(),
+					':value' => $telemetry->getValue(),
+					':recorded_at' => $telemetry->getRecorededAt(),
+					':sensor_id' => $telemetry->getSensorId(),
 				],
 			);
 		}
+	}
+	public function saveBath(array $telemetryLog): void
+	{
+		if (empty($telemetryLog)) {
+			return;
+		}
+		$sqlParts = [];
+		$params = [];
+
+		foreach ($telemetryLog as $log) {
+			$sqlParts[] = '(?,?,?)';
+			$params[] = $log->getValue();
+			$params[] = $log->getRecordedAt();
+			$params[] = $log->getSensorId();
+		}
+		$sql =
+			'INSERT INTO ' .
+			$this->getTableName() .
+			' (value, recorded_at, sensor_id) VALUES ' .
+			implode(', ', $sqlParts) .
+			';';
+		$this->database->execute($sql, $params);
 	}
 	public function delete(int $id): void
 	{

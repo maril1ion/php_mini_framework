@@ -7,10 +7,10 @@ interface TelementryRepositoryInterface
 {
 	public function findById(int $id): ?TelemetryLog;
 	public function findByValue(?float $value): ?TelemetryLog;
-	public function findByRecorderAt(string $recorded_at): ?TelemetryLog;
-	public function findBySensorId(int $sensor_id): ?TelemetryLog;
+	public function findByRecordedAt(string $recorded_at): ?TelemetryLog;
 	public function findAll(string $table): array;
 	public function findWithSensors(int $id): ?array;
 	public function save(TelemetryLog $device): void;
+	public function saveBath(array $telemetryLogs): void;
 	public function delete(int $int): void;
 }

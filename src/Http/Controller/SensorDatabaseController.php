@@ -90,4 +90,24 @@ final class SensorDatabaseController
 		// PHP сам вызовет jsonSerialize() у каждого датчика в массиве!
 		return Response::json(['sensors' => $sensors]);
 	}
+
+	#[Route(path: '/sensors/devices/{device_id}', methods: ['GET'])]
+	public function findByWithDevice(Request $request, array $params): Response
+	{
+		$id = $params['device_id'] ?? null;
+		if ($id === null) {
+			return Response::json(['error' => 'Parameter "device_id" is required'], 400);
+		}
+
+
+		$sensors = $this->sensorRepository->findWithDevice((int) $id);
+
+		if ($sensors === []) {
+			return Response::json(['error' => 'Sensors not found'], 404);
+		}
+
+		// Просто отдаем найденный массив объектов!
+		// PHP сам вызовет jsonSerialize() у каждого датчика в массиве!
+		return Response::json(['sensors' => $sensors]);
+	}
 }

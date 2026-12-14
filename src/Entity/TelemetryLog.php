@@ -2,32 +2,43 @@
 declare(strict_types=1);
 namespace App\Entity;
 
-class TelemetryLog
+use JsonSerializable;
+
+class TelemetryLog implements JsonSerializable
 {
 	public function __construct(
-	private readonly ?int $id,
-	private readonly ?float $value,
-	private readonly string $recorded_at,
-	private readonly int $sensor_id,
-	)
+		private readonly ?int $id,
+		private readonly ?float $value,
+		private readonly \DateTimeImmutable $recorded_at,
+		private readonly int $sensor_id,
+	) {}
+
+	public function getId(): ?int
 	{
+		return $this->id;
 	}
 
-	public function getId (): ?int
+	public function getValue(): ?float
 	{
-		 return $this->id;
+		return $this->value;
 	}
+	public function getRecorededAt(): string
+	{
 
-	public function getValue (): ?float
-	{
-		 return $this->value;
+		return $this->recorded_at->format('Y-m-d H:i:s');
+
 	}
-	public function getRecorededAt (): string
+	public function getSensorId(): int
 	{
-		 return $this->recorded_at;
+		return $this->sensor_id;
 	}
-	public function getSensorId (): int
+	public function jsonSerialize(): array
 	{
-		 return $this->sensor_id;
+		return [
+			'id' => $this->id,
+			'value' => $this->value,
+			'recorder_at' => $this->recorded_at,
+			'sensor_id' => $this->sensor_id,
+		];
 	}
 }
