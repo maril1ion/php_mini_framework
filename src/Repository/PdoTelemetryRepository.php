@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\Repository\Interface\TelementryRepositoryInterface;
+use App\Entity\TelemetryLog;
+
+final class PdoTelemetryRepository extends AbstractRepository implements
+	TelementryRepositoryInterface
+{
+	private function getTableName(): string
+	{
+		return 'telemetry_log';
+	}
+	/*
+	 * @return array<string> allowedColumns
+	 */
+	private function allowedColumns(): array
+	{
+		return $this->getAllowedColumns([
+			'id',
+			'value',
+			'recorded_at',
+			'sensor_id',
+		]);
+	}
+	protected function hydrate(array $data): TelemetryLog
+	{
+		$recordedAtString = $data['recorded_at'] ?? 'now';
+		$recordedAt = new \DateTimeImmutable($recordedAtString);
+		return new TelemetryLog(
+			isset($data['id']) ? (int) $data['id'] : null,
+			isset($data['value']) ? (float) $data['value'] : null,
+			$recordedAt,
+			(int) ($data['sensor_id'] ?? 0),
+		);
+	}
+	public function findById(int $id): ?TelemetryLog
+	{
+		return $this->mapToFind(
+			$this->getTableName(),
+			$id,
+			'id',
+			$this->allowedColumns(),
+		);
+	}
+	public function findByValue(?float $value): ?TelemetryLog
+	{
+		return $this->mapToFind(
+			$this->getTableName(),
+			$value,
+			'value',
+			$this->allowedColumns(),
+		);
+	}
+
+	public function findByRecordedAt(string $recorded_at): ?TelemetryLog
+	{
+		return $this->mapToFind(
+			$this->getTableName(),
+			$recorded_at,
+			'recorded_at',
+			$this->allowedColumns(),
+		);
+	}
+
+	public function findAll(string $table): array
+	{
+		return $this->findByAll($table);
+	}
+	public function findWithSensors(int $id): ?array
+	{
+		$sql = "SELECT telemetry_log.*, sensors.name AS sensors_name
+            FROM telemetry_log
+            JOIN sensors ON telemetry_log.sensor_id = sensors.id
+            WHERE telemetry_log.id = :id LIMIT 1;";
+
+		$rows = $this->database->query($sql, [':id' => $id]);
+
+		if (empty($rows)) {
+			return null;
+		}
+
+		return [
+			'sensor' => $this->hydrate($rows[0]),
+			'sensors_name' => $rows[0]['sensors_name'],
+		];
+	}
+
+	public function save(TelemetryLog $telemetry): void
+	{
+		if ($telemetry->getId() !== null) {
+			$this->database->execute(
+				'UPDATE ' .
+					$this->getTableName() .
+					' SET value = :value, recorded_at = :recorded_at, sensor_id = :sensor_id WHERE id = :id;',
+				[
+					':id' => $telemetry->getId(),
+					':value' => $telemetry->getValue(),
+					':recorded_at' => $telemetry->getRecorededAt(),
+					':sensor_id' => $telemetry->getSensorId(),
+				],
+			);
+		} else {
+			$this->database->execute(
+				'INSERT INTO ' .
+					$this->getTableName() .
+					' (value, recorded_at, sensor_id) VALUES (:value, :recorded_at, :sensor_id);',
+				[
+					':value' => $telemetry->getValue(),
+					':recorded_at' => $telemetry->getRecorededAt(),
+					':sensor_id' => $telemetry->getSensorId(),
+				],
+			);
+		}
+	}
+	public function saveBath(array $telemetryLog): void
+	{
+		if (empty($telemetryLog)) {
+			return;
+		}
+		$sqlParts = [];
+		$params = [];
+
+		foreach ($telemetryLog as $log) {
+			$sqlParts[] = '(?,?,?)';
+			$params[] = $log->getValue();
+			$params[] = $log->getRecordedAt();
+			$params[] = $log->getSensorId();
+		}
+		$sql =
+			'INSERT INTO ' .
+			$this->getTableName() .
+			' (value, recorded_at, sensor_id) VALUES ' .
+			implode(', ', $sqlParts) .
+			';';
+		$this->database->execute($sql, $params);
+	}
+	public function delete(int $id): void
+	{
+		$this->database->execute(
+			'DELETE FROM ' . $this->getTableName() . ' WHERE id = :id;',
+			[
+				':id' => $id,
+			],
+		);
+	}
+}

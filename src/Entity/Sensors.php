@@ -1,7 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace App\Entity;
-final class Sensors
+
+use JsonSerializable;
+
+final class Sensors implements JsonSerializable
 {
 	public function __construct(
 		private readonly ?int $id,
@@ -11,7 +14,7 @@ final class Sensors
 		private readonly ?float $critical_threshold,
 		private readonly ?string $last_seen_at,
 		private readonly ?string $last_seen_manual,
-		private readonly string $created_at,
+		private readonly \DateTimeImmutable $created_at,
 		private readonly int $device_id,
 	)
 	{
@@ -48,10 +51,24 @@ final class Sensors
 	}
 	public function getCreatedAt (): string
 	{
-		return $this -> created_at;
+		return $this->created_at->format('Y-m-d H:i:s');
 	}
 	public function getDeviceId (): int
 	{
 		return $this -> device_id;
+	}
+	public function jsonSerialize(): array
+	{
+		return [
+			'id'                 => $this->id,
+			'name'               => $this->name,
+			'unit'               => $this->unit,
+			'warning_threshold'  => $this->warning_threshold,
+			'critical_threshold' => $this->critical_threshold,
+			'last_seen_at'       => $this->last_seen_at,
+			'last_seen_manual'   => $this->last_seen_manual,
+			'created_at'         => $this->getCreatedAt(),
+			'device_id'          => $this->device_id,
+		];
 	}
 }

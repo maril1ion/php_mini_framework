@@ -12,7 +12,7 @@ interface DeviceRepositoryInterface
 	public function findByOwner(string $owner): ?Device;
 	public function findByTakenBy(?string $taken_by): ?Device;
 	public function findCreatedAt(?string $createdAt): ?Device;
-	public function findAll(): array;
+	public function findAll(string $table): array;
 	public function save(Device $device): void;
 	public function delete(int $int): void;
 }

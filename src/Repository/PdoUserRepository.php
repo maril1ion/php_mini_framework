@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Repository;
-use App\Repository\Inteface\UserRepositoryInterface;
+use App\Repository\Interface\UserRepositoryInterface;
 use App\Entity\User;
 use App\Repository\AbstractRepository;
 final class PdoUserRepository extends AbstractRepository implements UserRepositoryInterface
