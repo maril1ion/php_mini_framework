@@ -10,10 +10,13 @@ use App\Database\Database;
 use App\Database\GridPulseInitializer;
 use App\Http\Controller\DeviceDatabaseController;
 use App\Http\Controller\SensorDatabaseController;
+use App\Http\Controller\TelemetryLogController;
 use App\Repository\Interface\DeviceRepositoryInterface;
 use App\Repository\Interface\SensorsRepositoryInterface;
+use App\Repository\Interface\TelementryRepositoryInterface;
 use App\Repository\PdoDeviceRepository;
 use App\Repository\PdoSensorRepository;
+use App\Repository\PdoTelemetryRepository;
 
 require __DIR__ . '/../vendor/autoload.php';
 $request = Request::fromGlobals();
@@ -28,6 +31,7 @@ $container->set(PDO::class, function () {
 $container->set(Database::class, function ($c) {return new Database($c->get(PDO::class));});
 $container->set(DeviceRepositoryInterface::class, fn($c) => $c->get(PdoDeviceRepository::class));
 $container->set(SensorsRepositoryInterface::class, fn($c) => $c->get(PdoSensorRepository::class));
+$container->set(TelementryRepositoryInterface::class, fn($c) => $c->get(PdoTelemetryRepository::class));
 
 $initializer = new GridPulseInitializer($container->get(PDO::class));
 $initializer->init();
@@ -37,7 +41,8 @@ $router->registerController([
 	PostController::class,
 	GetController::class,
 	DeviceDatabaseController::class,
-	SensorDatabaseController::class
+	SensorDatabaseController::class,
+	TelemetryLogController::class
 ]);
 $response = $router->dispatch($request);
 $response->send();

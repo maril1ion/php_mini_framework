@@ -12,7 +12,7 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 {
 	private function getTableName(): string
 	{
-		return 'telemetry_log';
+		return 'telemetry_logs';
 	}
 	/*
 	 * @return array<string> allowedColumns
