@@ -37,7 +37,7 @@ class TelemetryLog implements JsonSerializable
 		return [
 			'id' => $this->id,
 			'value' => $this->value,
-			'recorder_at' => $this->recorded_at,
+			'recorded_at' => $this->recorded_at->format('Y-m-d H:i:s'),
 			'sensor_id' => $this->sensor_id,
 		];
 	}
