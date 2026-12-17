@@ -72,12 +72,12 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 	}
 	public function findWithSensors(int $id): ?array
 	{
-		$sql = "SELECT telemetry_log.*, sensors.name AS sensors_name
-            FROM telemetry_log
-            JOIN sensors ON telemetry_log.sensor_id = sensors.id
-            WHERE telemetry_log.id = :id LIMIT 1;";
+		$sql = "SELECT telemetry_logs.*, sensors.name AS sensors_name
+            FROM telemetry_logs
+            JOIN sensors ON telemetry_logs.sensor_id = sensors.id
+            WHERE telemetry_logs.sensor_id = :sensor_id;";
 
-		$rows = $this->database->query($sql, [':id' => $id]);
+		$rows = $this->database->query($sql, [':sensor_id' => $id]);
 
 		if (empty($rows)) {
 			return null;

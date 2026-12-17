@@ -6,13 +6,15 @@ namespace App\Http\Controller;
 use App\Http\Response;
 use App\Http\Route\Route;
 use App\Http\Request;
-use App\Repository\PdoUserRepository;
-use App\Repository\Interface\UserRepositoryInterface;
-use App\Entity\User;
+use App\Repository\Interface\DeviceRepositoryInterface;
+use App\Repository\Interface\SensorsRepositoryInterface;
+use App\Repository\Interface\TelementryRepositoryInterface;
 final class DatabaseController
 {
 	public function __construct(
-		private UserRepositoryInterface $userRepository,
+	private DeviceRepositoryInterface $deviceRepository,
+	private SensorsRepositoryInterface $sensorRepository,
+	private TelementryRepositoryInterface $telemetry,
 	) {}
 
 	/**
@@ -21,52 +23,18 @@ final class DatabaseController
 	#[Route(path: '/database', methods: ['GET'])]
 	public function show(Request $request, array $params): Response
 	{
-		$user = $this->userRepository->findAll();
-		if ($user === []) {
-			return Response::json(['error' => 'User not found'], 404);
+		$devices = $this->deviceRepository->findAll("devices");
+		$sensors = $this->sensorRepository->findAll("sensors");
+		$telemetry = $this->telemetry->findAll("telemetry_logs");
+		if ($devices === []|| $sensors === []|| $telemetry === []) {
+			return Response::json(['error' => 'Database not found'], 404);
 		}
 		$params = [
-			'all' => $user,
+			'all_Devices' => $devices,
+			'all_Sensros' => $sensors,
+			'all_Telemetry' => $telemetry,
 		];
 		return Response::json($params);
 	}
-	/**
-	 * @param array<string,string> $params
-	 */
-	#[Route(path: '/user/create', methods: ['POST'])]
-	public function store(Request $request, array $params): Response
-	{
-		$name = $request->post('name');
-		$email = $request->post('email');
 
-		if ($name === null || $email === null) {
-			return Response::json(['error' => 'Invalid data'], 400);
-		}
-
-		$newUser = new User(null, $name, $email);
-		$this->userRepository->save($newUser);
-		return Response::json(['message' => 'User created ' . $name], 201);
-	}
-	/**
-	 * @param array<string,string> $params
-	 */
-	#[Route(path: '/user/name/{name}', methods: ['GET'])]
-	public function findByNanme(Request $request, array $params): Response
-	{
-		$name = $params['name'] ?? null;
-		if ($name === null) {
-			return Response::json(['error' => 'Parameter "name" is required'], 400);
-		}
-
-		$user = $this->userRepository->findByName($name);
-		if ($user === null) {
-			return Response::json(['error' => 'User not found'], 404);
-		}
-		$params = [
-			'id' => $user->getId(),
-			'name' => $user->getName(),
-			'email' => $user->getEmail(),
-		];
-		return Response::json($params);
-	}
 }

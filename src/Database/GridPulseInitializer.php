@@ -37,7 +37,6 @@ final class GridPulseInitializer
 			FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE RESTRICT
 			);
 		");
-
 		$this->pdo->exec("
     			CREATE TABLE IF NOT EXISTS telemetry_logs (
        			id INTEGER PRIMARY KEY AUTOINCREMENT,

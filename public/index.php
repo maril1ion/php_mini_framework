@@ -8,6 +8,7 @@ use App\Http\Controller\GetController;
 use App\Http\Container\Container;
 use App\Database\Database;
 use App\Database\GridPulseInitializer;
+use App\Http\Controller\DatabaseController;
 use App\Http\Controller\DeviceDatabaseController;
 use App\Http\Controller\SensorDatabaseController;
 use App\Http\Controller\TelemetryLogController;
@@ -40,6 +41,7 @@ $router->registerController([
 	UserController::class,
 	PostController::class,
 	GetController::class,
+	DatabaseController::class,
 	DeviceDatabaseController::class,
 	SensorDatabaseController::class,
 	TelemetryLogController::class
