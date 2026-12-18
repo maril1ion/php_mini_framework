@@ -54,4 +54,20 @@ final class Request
     {
     	return $this -> cookies[$key] ?? $default;
     }
+    /*
+    * Получает JSON из тела запроса и превращает в массив
+    * @return array<mixed>
+    */
+   public function json(): array
+   {
+       $content = file_get_contents('php://input');
+
+       if (empty($content)) {
+           return [];
+       }
+
+       $data = json_decode($content, true);
+
+       return is_array($data) ? $data : [];
+   }
 }

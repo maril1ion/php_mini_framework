@@ -78,30 +78,27 @@ final class TelemetryLogController
 	}
 
 	#[Route(path: '/telemetry/batch', methods: ['POST'])]
-	public function storeBatch(Request $request): Response {
-		$data = $request->json();
-  	if (!is_array($data)) {
-        return Response::json(['error' => 'Array expected'], 400);
+	public function storeBatch(Request $request, array $params): Response
+	{
+    // Теперь это работает благодаря нашему новому методу!
+    $data = $request->json();
+
+    if (empty($data)) {
+        return Response::json(['error' => 'Invalid or empty JSON'], 400);
     }
+
     $logs = [];
-       foreach ($data as $item) {
-           // 2. Создаем объекты TelemetryLog для каждого элемента пачки
-           // Важно: здесь мы используем те же имена ключей, которые присылает эмулятор
-           $logs[] = new TelemetryLog(
-               null,
-               (float) ($item['value'] ?? 0.0),
-               new \DateTimeImmutable($item['recorded_at'] ?? 'now'),
-               (int) ($item['sensor_id'] ?? 0)
-           );
-       }
+    foreach ($data as $item) {
+        $logs[] = new TelemetryLog(
+            null,
+            (float) ($item['value'] ?? 0.0),
+            new \DateTimeImmutable($item['recorded_at'] ?? 'now'),
+            (int) ($item['sensor_id'] ?? 0)
+        );
+    }
 
-       // 3. Вызываем один метод, который сделает один SQL запрос
-       try {
-           $this->telemetry->saveBath($logs);
-       } catch (\PDOException $e) {
-           return Response::json(['error' => 'Failed to save batch: ' . $e->getMessage()], 500);
-       }
+    $this->telemetry->saveBath($logs); // Используем ваш пакетный метод
 
-       return Response::json(['message' => count($logs) . ' logs ingested successfully'], 201);
+    return Response::json(['message' => 'Telemetry ingested'], 201);
 	}
 }

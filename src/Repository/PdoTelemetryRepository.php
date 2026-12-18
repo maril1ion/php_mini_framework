@@ -110,7 +110,7 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 					' (value, recorded_at, sensor_id) VALUES (:value, :recorded_at, :sensor_id);',
 				[
 					':value' => $telemetry->getValue(),
-					':recorded_at' => $telemetry->getRecorededAt(),
+				':recorded_at' => $telemetry->getRecorededAt(),
 					':sensor_id' => $telemetry->getSensorId(),
 				],
 			);
@@ -127,7 +127,7 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 		foreach ($telemetryLog as $log) {
 			$sqlParts[] = '(?,?,?)';
 			$params[] = $log->getValue();
-			$params[] = $log->getRecordedAt();
+			$params[] = $log->getRecorededAt();
 			$params[] = $log->getSensorId();
 		}
 		$sql =
