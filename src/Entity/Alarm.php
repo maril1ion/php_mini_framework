@@ -6,13 +6,14 @@ final class Alarm
 	public function __construct(
 		private readonly ?int $id,
 		private readonly int $sensor_id,
+		private readonly string $type,
 		private readonly ?int $telemetry_log_id,
 		private readonly ?int $value,
 		private readonly ?int $threshold,
 		private readonly string $message,
 		private readonly string $status = 'active',
 		private readonly ?string $acknowledged_by,
-		private readonly string $created_at,
+		private readonly \DateTimeImmutable $created_at,
 		private readonly ?string $resolved_at,
 	) {}
 	public function getId(): ?int
@@ -22,6 +23,10 @@ final class Alarm
 	public function getSensorId(): int
 	{
 		return $this->sensor_id;
+	}
+	public function getType(): string
+	{
+		return $this->type;
 	}
 	public function getTelemetryLogId(): ?int
 	{
