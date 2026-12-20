@@ -1,15 +1,18 @@
 <?php
 declare(strict_types=1);
 namespace App\Entity;
-final class Alarm
+
+use JsonSerializable;
+
+final class Alarm implements JsonSerializable
 {
 	public function __construct(
 		private readonly ?int $id,
 		private readonly int $sensor_id,
 		private readonly string $type,
 		private readonly ?int $telemetry_log_id,
-		private readonly ?int $value,
-		private readonly ?int $threshold,
+		private readonly ?float $value,
+		private readonly ?float $threshold,
 		private readonly string $message,
 		private readonly string $status = 'active',
 		private readonly ?string $acknowledged_by,
@@ -32,11 +35,11 @@ final class Alarm
 	{
 		return $this->telemetry_log_id;
 	}
-	public function getValue(): ?int
+	public function getValue(): ?float
 	{
 		return $this->value;
 	}
-	public function getThreshold(): ?int
+	public function getThreshold(): ?float
 	{
 		return $this->threshold;
 	}
@@ -54,10 +57,27 @@ final class Alarm
 	}
 	public function getCreatedAt(): string
 	{
-		return $this->created_at;
+
+		return $this->created_at?->format('Y-m-d H:i:s') ?? '';
 	}
 	public function getResolvedAt(): ?string
 	{
 		return $this->resolved_at;
 	}
+ public function jsonSerialize(): array // 2. Добавьте этот метод
+    {
+        return [
+            'id' => $this->id,
+            'sensor_id' => $this->sensor_id,
+            'type' => $this->type,
+            'telemetry_log_id' => $this->telemetry_log_id,
+            'value' => $this->value,
+            'threshold' => $this->threshold,
+            'message' => $this->message,
+            'status' => $this->status,
+            'acknowledged_by' => $this->acknowledged_by,
+            'created_at' => $this->getCreatedAt(),
+            'resolved_at' => $this->getResolvedAt(),
+        ];
+    }
 }
