@@ -8,13 +8,16 @@ use App\Http\Controller\GetController;
 use App\Http\Container\Container;
 use App\Database\Database;
 use App\Database\GridPulseInitializer;
+use App\Http\Controller\AlarmsController;
 use App\Http\Controller\DatabaseController;
 use App\Http\Controller\DeviceDatabaseController;
 use App\Http\Controller\SensorDatabaseController;
 use App\Http\Controller\TelemetryLogController;
+use App\Repository\Interface\AlarmsRepositoryInterface;
 use App\Repository\Interface\DeviceRepositoryInterface;
 use App\Repository\Interface\SensorsRepositoryInterface;
 use App\Repository\Interface\TelementryRepositoryInterface;
+use App\Repository\PdoAlarmRepository;
 use App\Repository\PdoDeviceRepository;
 use App\Repository\PdoSensorRepository;
 use App\Repository\PdoTelemetryRepository;
@@ -33,6 +36,7 @@ $container->set(Database::class, function ($c) {return new Database($c->get(PDO:
 $container->set(DeviceRepositoryInterface::class, fn($c) => $c->get(PdoDeviceRepository::class));
 $container->set(SensorsRepositoryInterface::class, fn($c) => $c->get(PdoSensorRepository::class));
 $container->set(TelementryRepositoryInterface::class, fn($c) => $c->get(PdoTelemetryRepository::class));
+$container->set(AlarmsRepositoryInterface::class, fn($c) => $c->get(PdoAlarmRepository::class));
 
 $initializer = new GridPulseInitializer($container->get(PDO::class));
 $initializer->init();
@@ -44,7 +48,8 @@ $router->registerController([
 	DatabaseController::class,
 	DeviceDatabaseController::class,
 	SensorDatabaseController::class,
-	TelemetryLogController::class
+	TelemetryLogController::class,
+	AlarmsController::class
 ]);
 $response = $router->dispatch($request);
 $response->send();

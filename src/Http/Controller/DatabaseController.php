@@ -9,12 +9,14 @@ use App\Http\Request;
 use App\Repository\Interface\DeviceRepositoryInterface;
 use App\Repository\Interface\SensorsRepositoryInterface;
 use App\Repository\Interface\TelementryRepositoryInterface;
+use App\Repository\Interface\AlarmsRepositoryInterface;
 final class DatabaseController
 {
 	public function __construct(
 	private DeviceRepositoryInterface $deviceRepository,
 	private SensorsRepositoryInterface $sensorRepository,
 	private TelementryRepositoryInterface $telemetry,
+	private AlarmsRepositoryInterface $alarms,
 	) {}
 
 	/**
@@ -26,6 +28,7 @@ final class DatabaseController
 		$devices = $this->deviceRepository->findAll("devices");
 		$sensors = $this->sensorRepository->findAll("sensors");
 		$telemetry = $this->telemetry->findAll("telemetry_logs");
+		$alarms = $this->alarms->findAll("alarms");
 		if ($devices === []|| $sensors === []|| $telemetry === []) {
 			return Response::json(['error' => 'Database not found'], 404);
 		}
@@ -33,6 +36,7 @@ final class DatabaseController
 			'all_Devices' => $devices,
 			'all_Sensros' => $sensors,
 			'all_Telemetry' => $telemetry,
+			'all_Alarms' => $alarms
 		];
 		return Response::json($params);
 	}
