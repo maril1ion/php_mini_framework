@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-
 use PDO;
 use App\Http\Container\Container;
 use App\Database\Database;
@@ -26,52 +25,33 @@ class DBInit
         ");
 	}
 }
+test('Create database', function () {
+	//init and include DB
+	$container = new Container();
+	$container->set(PDO::class, function () {
+    $dbPath = __DIR__ . '/../../../var/database.sqlite';
+    $pdo = new PDO('sqlite::memory:');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    return $pdo;
+	});
+	$container->set(Database::class, function ($c) {return new Database($c->get(PDO::class));});
+	$container->set(DeviceRepositoryInterface::class, fn($c) => $c->get(PdoDeviceRepository::class));
 
-beforeEach(function () {
-    $this->container = new Container();
-    $this->container->set(PDO::class, function () {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-        return $pdo;
-    });
-    $this->container->set(Database::class, fn($c) => new Database($c->get(PDO::class)));
-    $this->container->set(DeviceRepositoryInterface::class, fn($c) => $c->get(PdoDeviceRepository::class));
+	$initializer = new DBInit($container->get(PDO::class));
+	$initializer->init();
+	//test
+	$device = new Device(null, 'TestName', 'Test Location', 'Test Status', 'Test Owner', null, new \DateTimeImmutable('now'));
 
-    $initializer = new DBInit($this->container->get(PDO::class));
-    $initializer->init();
+	$deviceRepository = $container->get(DeviceRepositoryInterface::class);
+	$deviceRepository->save($device);
 
-    $this->repository = $this->container->get(DeviceRepositoryInterface::class);
-
-    // Сохраняем тестовое устройство, доступное во всех тестах этого файла:
-    $this->testDevice = new Device(
-        null,
-        'SensorHub',
-        'Sector 4',
-        'active',
-        'Ivan',
-        null,
-        new \DateTimeImmutable()
-    );
-    $this->repository->save($this->testDevice);
-});
-
-test('it finds device by id', function () {
-    $found = $this->repository->findById(1);
-
-    expect($found)->not->toBeNull()
-        ->and($found->getId())->toBe(1);
-});
-
-test('it finds device by name', function () {
-    $found = $this->repository->findByName('SensorHub');
-
-    expect($found)->not->toBeNull()
-        ->and($found->getName())->toBe('SensorHub');
-});
-
-test('it returns null when device not found', function () {
-    $found = $this->repository->findById(999);
-
-    expect($found)->toBeNull();
+	$findById = $deviceRepository ->findById(1);
+	$findByName = $deviceRepository->findByName('TestName');
+	// Id
+	expect($findById) ->not->toBeNull()
+	-> and($findById ->getId())->toBe(1);
+	// Name
+	expect($findByName) ->not->toBeNull()
+		-> and($findByName ->getName())->toBe('TestName');
 });

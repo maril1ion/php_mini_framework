@@ -63,32 +63,32 @@ class DBInitAlarm
 	}
 }
 
-beforeEach(function () {
-	$this->container = new Container();
-	$this->container->set(PDO::class, function () {
+function createTestAlarmRepository(): AlarmsRepositoryInterface
+{
+	$container = new Container();
+	$container->set(PDO::class, function () {
 		$pdo = new PDO('sqlite::memory:');
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 		$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 		return $pdo;
 	});
-	$this->container->set(
-		Database::class,
-		fn($c) => new Database($c->get(PDO::class)),
-	);
-	$this->container->set(
+	$container->set(Database::class, fn($c) => new Database($c->get(PDO::class)));
+	$container->set(
 		AlarmsRepositoryInterface::class,
 		fn($c) => $c->get(PdoAlarmRepository::class),
 	);
 
-	$initializer = new DBInitAlarm($this->container->get(PDO::class));
+	$initializer = new DBInitTelemetry($container->get(PDO::class));
 	$initializer->initSensors();
-	$initializer->initTelemetry();
 	$initializer->init();
 
-	$this->repository = $this->container->get(AlarmsRepositoryInterface::class);
+	return $container->get(AlarmsRepositoryInterface::class);
+}
 
-	// Сохраняем тестовое устройство, доступное во всех тестах этого файла:
-	$this->testSensor = new Alarm(
+test('it finds sensors by id', function () {
+	$repository = createTestAlarmRepository();
+	// Подготовка данных прямо в тесте
+	$testSensor = new Alarm(
 		null,
 		1,
 		'SensorHub',
@@ -99,19 +99,38 @@ beforeEach(function () {
 		'active',
 		null,
 		new \DateTimeImmutable(),
-		null
+		null,
 	);
-	$this->repository->save($this->testSensor);
-});
+	$repository->save($testSensor);
 
-test('it finds sensors by id', function () {
-	$found = $this->repository->findById(1);
+	$found = $repository->findById(1);
 
-	expect($found)->not->toBeNull()->and($found->getId())->toBe(1);
+	assert($found instanceof Alarm);
+	expect($found)->not->toBeNull();
+	expect($found->getId())->toBe(1);
 });
 
 test('it finds alarm by type', function () {
-	$found = $this->repository->findByType('SensorHub');
+	$repository = createTestAlarmRepository();
+	// Подготовка данных прямо в тесте
+	$testSensor = new Alarm(
+		null,
+		1,
+		'SensorHub',
+		1,
+		null,
+		null,
+		'Hub',
+		'active',
+		null,
+		new \DateTimeImmutable(),
+		null,
+	);
+	$repository->save($testSensor);
 
-	expect($found)->not->toBeNull()->and($found->getType())->toBe('SensorHub');
+	$found = $repository->findByType('SensorHub');
+
+	assert($found instanceof Alarm);
+	expect($found)->not->toBeNull();
+	expect($found->getType())->toBe('SensorHub');
 });

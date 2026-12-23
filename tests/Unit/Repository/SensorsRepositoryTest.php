@@ -46,31 +46,32 @@ class DBInitSensors
 	}
 }
 
-beforeEach(function () {
-	$this->container = new Container();
-	$this->container->set(PDO::class, function () {
+function createTestSensorRepository(): SensorsRepositoryInterface
+{
+	$container = new Container();
+	$container->set(PDO::class, function () {
 		$pdo = new PDO('sqlite::memory:');
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 		$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 		return $pdo;
 	});
-	$this->container->set(
-		Database::class,
-		fn($c) => new Database($c->get(PDO::class)),
-	);
-	$this->container->set(
+	$container->set(Database::class, fn($c) => new Database($c->get(PDO::class)));
+	$container->set(
 		SensorsRepositoryInterface::class,
 		fn($c) => $c->get(PdoSensorRepository::class),
 	);
 
-	$initializer = new DBInitSensors($this->container->get(PDO::class));
-	$initializer->initDevice();
+	$initializer = new DBInitTelemetry($container->get(PDO::class));
+	$initializer->initSensors();
 	$initializer->init();
 
-	$this->repository = $this->container->get(SensorsRepositoryInterface::class);
+	return $container->get(SensorsRepositoryInterface::class);
+}
 
-	// Сохраняем тестовое устройство, доступное во всех тестах этого файла:
-	$this->testSensor = new Sensors(
+test('it finds sensors by id', function () {
+	$repository = createTestSensorRepository();
+	// Подготовка данных прямо в тесте
+	$testSensor = new Sensors(
 		null,
 		'SensorHub',
 		'sensor',
@@ -79,31 +80,79 @@ beforeEach(function () {
 		null,
 		null,
 		new \DateTimeImmutable(),
-		1
+		1,
 	);
-	$this->repository->save($this->testSensor);
-});
+	$repository->save($testSensor);
 
-test('it finds sensors by id', function () {
-	$found = $this->repository->findById(1);
+	$found = $repository->findById(1);
+	$found = $repository->findById(1);
 
-	expect($found)->not->toBeNull()->and($found->getId())->toBe(1);
+	assert($found instanceof Sensors);
+	expect($found)->not->toBeNull();
+	expect($found->getId())->toBe(1);
 });
 
 test('it finds sensors by name', function () {
-	$found = $this->repository->findByName('SensorHub');
+	$repository = createTestSensorRepository();
+	// Подготовка данных прямо в тесте
+	$testSensor = new Sensors(
+		null,
+		'SensorHub',
+		'sensor',
+		1.5,
+		1.6,
+		null,
+		null,
+		new \DateTimeImmutable(),
+		1,
+	);
+	$repository->save($testSensor);
+	$found = $repository->findByName('SensorHub');
 
-	expect($found)->not->toBeNull()->and($found->getName())->toBe('SensorHub');
+	assert($found instanceof Sensors);
+	expect($found)->not->toBeNull();
+	expect($found->getName())->toBe('SensorHub');
 });
 
 test('it finds sensors by unit', function () {
-	$found = $this->repository->findByUnit('sensor');
+	$repository = createTestSensorRepository();
+	// Подготовка данных прямо в тесте
+	$testSensor = new Sensors(
+		null,
+		'SensorHub',
+		'sensor',
+		1.5,
+		1.6,
+		null,
+		null,
+		new \DateTimeImmutable(),
+		1,
+	);
+	$repository->save($testSensor);
+	$found = $repository->findByUnit('sensor');
 
-	expect($found)->not->toBeNull()->and($found->getUnit())->toBe('sensor');
+	assert($found instanceof Sensors);
+	expect($found)->not->toBeNull();
+	expect($found->getUnit())->toBe('sensor');
 });
 
 test('it returns null when device not found', function () {
-	$found = $this->repository->findById(999);
+	$repository = createTestSensorRepository();
+	// Подготовка данных прямо в тесте
+	$testSensor = new Sensors(
+		null,
+		'SensorHub',
+		'sensor',
+		1.5,
+		1.6,
+		null,
+		null,
+		new \DateTimeImmutable(),
+		1,
+	);
+	$repository->save($testSensor);
+	$found = $repository->findById(999);
 
+	assert($found instanceof Sensors);
 	expect($found)->toBeNull();
 });
