@@ -14,7 +14,7 @@ final class PdoSensorRepository extends AbstractRepository implements
 	{
 		return 'sensors';
 	}
-	/*
+	/**
 	 * @return array<string> allowedColumns
 	 */
 	private function allowedColumns(): array
@@ -31,6 +31,20 @@ final class PdoSensorRepository extends AbstractRepository implements
 			'device_id',
 		]);
 	}
+	/**
+ * @param array{
+ *     id?: int|string,
+ *     name?: string,
+ *     unit?: string,
+ *     warning_threshold?: int|float|null,
+ *     critical_threshold?: int|float|null,
+ *     last_seen_at?: string|null,
+ *     last_seen_manual?: string|null,
+ *     created_at?: string,
+ *     device_id?: int|string
+ * } $data $data
+	 * @return Sensors
+	 */
 	protected function hydrate(array $data): Sensors
 	{
 		$createdAtString = $data['created_at'] ?? 'now';
