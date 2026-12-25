@@ -5,16 +5,26 @@ namespace App\Repository;
 use App\Database\Database;
 abstract class AbstractRepository
 {
-	private array $allowedColumns;
+	/**
+	 * @var array<string>
+	 */
+	protected array $allowedColumns = [];
 	protected Database $database;
 	public function __construct(Database $database)
 	{
 		$this->database = $database;
 	}
+	/**
+	 * @return array<string>
+	 */
 	public function getAllowedColumns(array $allowedColumns): array
 	{
 		return $this->allowedColumns = $allowedColumns;
 	}
+	/**
+	 * @param array<string> $allowedColumns
+	 * @return array<string, mixed>|null
+	 */
 	public function mapToFind(
 		string $table,
 		mixed $value,
@@ -37,37 +47,35 @@ abstract class AbstractRepository
 			return $this->hydrate($userData);
 		}
 	}
-
+	/** @return array<> */
 	public function mapToFindAll(
-    string $table,
-    mixed $value,
-    string $column,
-    array $allowedColumns
+		string $table,
+		mixed $value,
+		string $column,
+		array $allowedColumns,
 	): array {
-    if (!in_array($column, $allowedColumns, true)) {
-        throw new \InvalidArgumentException("Invalid column name: $column");
-    }
+		if (!in_array($column, $allowedColumns, true)) {
+			throw new \InvalidArgumentException("Invalid column name: $column");
+		}
 
-    $rows = $this->database->query(
-        "SELECT * FROM {$table} WHERE {$column} = :{$column};",
-        [":{$column}" => $value]
-    );
+		$rows = $this->database->query(
+			"SELECT * FROM {$table} WHERE {$column} = :{$column};",
+			[":{$column}" => $value],
+		);
 
-    $results = [];
-    foreach ($rows as $row) {
-        $results[] = $this->hydrate($row);
-    }
+		$results = [];
+		foreach ($rows as $row) {
+			$results[] = $this->hydrate($row);
+		}
 
-    return $results; // Возвращает массив объектов!
+		return $results; // Возвращает массив объектов!
 	}
 	public function findByAll(string $table): array
 	{
 		$data = [];
 		$row = $this->database->query('SELECT * FROM ' . $table);
 		foreach ($row as $newUserObject) {
-
 			$data[] = $this->hydrate($newUserObject);
-
 		}
 		return $data;
 	}

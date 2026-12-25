@@ -11,9 +11,8 @@ final class Database
 		$this->pdo = $pdo;
 	}
 	/**
-	 * @param array<string, string|int> $params
-	 * @return list<array<string, string>>
-	 */
+ * @param array<string, int|float|string|null> $params
+ */
 	public function query(string $sql, array $params = []): array
 	{
 		$pdo = $this->pdo;

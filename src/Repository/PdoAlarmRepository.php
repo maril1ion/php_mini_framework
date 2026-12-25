@@ -14,7 +14,7 @@ final class PdoAlarmRepository extends AbstractRepository implements
 	{
 		return 'alarms';
 	}
-	/*
+	/**
 	 * @return array<string>
 	 */
 	private function allowedColumns(): array
@@ -33,7 +33,10 @@ final class PdoAlarmRepository extends AbstractRepository implements
 			'resolved_at',
 		]);
 	}
-
+	/**
+	 * @param array<string, mixed> $data
+	 * @return Alarm
+	 */
 	protected function hydrate(array $data): Alarm
 	{
 		$createdAtString = $data['created_at'] ?? 'now';
@@ -56,14 +59,22 @@ final class PdoAlarmRepository extends AbstractRepository implements
 	}
 	public function findById(int $id): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$id,
 			'id',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
-
+	/**
+	 * @return array{sensor: Alarm, sensors_name: string}|null
+	 */
 	public function findWithSensorId(int $sensor_id): ?array
 	{
 		$sql = "SELECT alarms.*, sensors.name AS sensors_name
@@ -77,91 +88,142 @@ final class PdoAlarmRepository extends AbstractRepository implements
 			return null;
 		}
 
+		/** @var array<string, mixed> $firstRow */
+		$firstRow = $rows[0];
 		return [
-			'sensor' => $this->hydrate($rows[0]),
-			'sensors_name' => $rows[0]['sensors_name'],
+			'sensor' => $this->hydrate($firstRow),
+			'sensors_name' => (string) ($firstRow['sensors_name'] ?? ''),
 		];
 	}
 
 	public function findByType(string $type): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$type,
 			'type',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 	public function findByValue(?int $value): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$value,
 			'value',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByThreshold(?int $threshold): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$threshold,
 			'threshold',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByMessage(string $message): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$message,
 			'message',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByStatus(string $status): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$status,
 			'status',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
-
 	public function findByAcknowledgedBy(?string $acknowledged_by): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$acknowledged_by,
 			'acknowledged_by',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByCreatedAt(string $created_at): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$created_at,
 			'created_at',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByResolvedAt(?string $resolved_at): ?Alarm
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$resolved_at,
 			'resolved_at',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
-
+	/**
+	 * @return array{alarm: Alarm, telemetry_logs_name: string}|null
+	 */
 	public function findWithTelemetryLogId(?int $telemetry_log_id): ?array
 	{
 		$sql = "SELECT alarms.*, telemetry_logs.name AS telemetry_logs_name
@@ -176,12 +238,15 @@ final class PdoAlarmRepository extends AbstractRepository implements
 		if (empty($rows)) {
 			return null;
 		}
+		/** @var array<string, mixed> $firstRow */
+		$firstRow = $rows[0];
 
 		return [
-			'$telemetry_log_id' => $this->hydrate($rows[0]),
-			'$telemetry_log_id_name' => $rows[0]['$telemetry_log_id_name'],
-		];
+				'alarm' => $this->hydrate($firstRow),
+				'telemetry_logs_name' => (string) ($firstRow['telemetry_logs_name'] ?? ''),
+			];
 	}
+	/** @return array<string> */
 	public function findAll(string $table): array
 	{
 		return $this->findByAll($table);
