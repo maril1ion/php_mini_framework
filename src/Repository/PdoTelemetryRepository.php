@@ -14,18 +14,22 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 	{
 		return 'telemetry_logs';
 	}
-	/*
+	/**
 	 * @return array<string> allowedColumns
 	 */
 	private function allowedColumns(): array
 	{
-		return $this->getAllowedColumns([
+		return $this->setAllowedColumns([
 			'id',
 			'value',
 			'recorded_at',
 			'sensor_id',
 		]);
 	}
+	/**
+	 * @param array{id?: int|string, value?: float|int|string, recorded_at?: string, sensor_id?: int|string} $data
+	 * @return TelemetryLog
+	 */
 	protected function hydrate(array $data): TelemetryLog
 	{
 		$recordedAtString = $data['recorded_at'] ?? 'now';
@@ -37,39 +41,59 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 			(int) ($data['sensor_id'] ?? 0),
 		);
 	}
+
 	public function findById(int $id): ?TelemetryLog
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$id,
 			'id',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 	public function findByValue(?float $value): ?TelemetryLog
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$value,
 			'value',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByRecordedAt(string $recorded_at): ?TelemetryLog
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$recorded_at,
 			'recorded_at',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
-
+	/** @return array<string, mixed> findAll */
 	public function findAll(string $table): array
 	{
 		return $this->findByAll($table);
 	}
+	/** @return array<string, mixed> findWithSensors */
 	public function findWithSensors(int $id): ?array
 	{
 		$sql = "SELECT telemetry_logs.*, sensors.name AS sensors_name
@@ -110,12 +134,15 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 					' (value, recorded_at, sensor_id) VALUES (:value, :recorded_at, :sensor_id);',
 				[
 					':value' => $telemetry->getValue(),
-				':recorded_at' => $telemetry->getRecorededAt(),
+					':recorded_at' => $telemetry->getRecorededAt(),
 					':sensor_id' => $telemetry->getSensorId(),
 				],
 			);
 		}
 	}
+	/**
+	 * @param array<TelemetryLog> $telemetryLog
+	 */
 	public function saveBath(array $telemetryLog): void
 	{
 		if (empty($telemetryLog)) {

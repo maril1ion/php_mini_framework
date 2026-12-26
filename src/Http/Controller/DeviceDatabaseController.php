@@ -36,23 +36,20 @@ final class DeviceDatabaseController
 	 */
 	#[Route(path: '/devices/create', methods: ['POST'])]
 	public function store(Request $request, array $params): Response
-	{
+{
+ 		$name = $request->post('name');
+    $location = $request->post('location');
+    $owner = $request->post('owner');
+    $status = $request->post('status') ?: 'active';
 
-		$name = $request->post('name');
-		$location = $request->post('location');
-		$status = $request->post('status');
-		if (empty($status)) {
-    $status = 'active';
-		}
-		$owner = $request->post('owner');
-		$taken_by = $request->post('taken_by');
-		$created_input = $request->post('created_at');
-		$created_at = $created_input
-    ? new \DateTimeImmutable($created_input)
-    : new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-		if ($name === null || $location === null || $status === null || $owner === null) {
-			return Response::json(['error' => 'Invalid data'], 400);
-		}
+    if (empty($name) || empty($location) || empty($owner)) {
+        return Response::json(['error' => 'Invalid data'], 400);
+    }
+
+    $created_input = $request->post('created_at');
+    $created_at = is_string($created_input)
+        ? new \DateTimeImmutable($created_input)
+        : new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
 		$newUser = new Device(null, $name, $location, $status, $owner, null, $created_at);
 		try {

@@ -14,7 +14,7 @@ final class Alarm implements JsonSerializable
 		private readonly ?float $value,
 		private readonly ?float $threshold,
 		private readonly string $message,
-		private readonly string $status = 'active',
+		private readonly string $status,
 		private readonly ?string $acknowledged_by,
 		private readonly \DateTimeImmutable $created_at,
 		private readonly ?string $resolved_at,
@@ -57,8 +57,9 @@ final class Alarm implements JsonSerializable
 	}
 	public function getCreatedAt(): string
 	{
-
-		return $this->created_at?->format('Y-m-d H:i:s') ?? '';
+    /** @var \DateTimeImmutable $date */
+    $date = $this->created_at;
+    return $date->format('Y-m-d H:i:s');
 	}
 	public function getResolvedAt(): ?string
 	{

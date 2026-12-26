@@ -14,12 +14,12 @@ final class PdoSensorRepository extends AbstractRepository implements
 	{
 		return 'sensors';
 	}
-	/*
+	/**
 	 * @return array<string> allowedColumns
 	 */
 	private function allowedColumns(): array
 	{
-		return $this->getAllowedColumns([
+		return $this->setAllowedColumns([
 			'id',
 			'name',
 			'unit',
@@ -31,6 +31,10 @@ final class PdoSensorRepository extends AbstractRepository implements
 			'device_id',
 		]);
 	}
+	/**
+ * @param array<string, mixed> $data
+	 * @return Sensors
+	 */
 	protected function hydrate(array $data): Sensors
 	{
 		$createdAtString = $data['created_at'] ?? 'now';
@@ -55,88 +59,148 @@ final class PdoSensorRepository extends AbstractRepository implements
 	}
 	public function findById(int $id): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$id,
 			'id',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 	public function findByName(string $name): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$name,
 			'name',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
+
+	/**
+     * @return array<\App\Entity\Sensors>
+     */
 	public function findAllByName(string $name): array
 	{
-    return $this->mapToFindAll($this->getTableName(), $name, 'name', $this->allowedColumns());
+		/** @var array<\App\Entity\Sensors> */
+		return $this->mapToFindAll(
+			$this->getTableName(),
+			$name,
+			'name',
+			$this->allowedColumns(),
+		);
+
 	}
 
 	public function findByUnit(string $unit): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$unit,
 			'unit',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 	public function findByWarning(?float $warning_threshhold): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$warning_threshhold,
 			'warning_threshold',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByCritical(?float $critical_threshhold): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$critical_threshhold,
 			'critical_threshold',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 	public function findByLastSeenAt(?string $last_seen_at): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$last_seen_at,
 			'last_seen_at',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 
 	public function findByLastSeenManual(?string $last_seen_manual): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$last_seen_manual,
 			'last_seen_manual',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
 	public function findByCreatedAt(string $created_at): ?Sensors
 	{
-		return $this->mapToFind(
+		$result = $this->mapToFind(
 			$this->getTableName(),
 			$created_at,
 			'created_at',
 			$this->allowedColumns(),
 		);
+		if ($result === null) {
+			return null;
+		}
+		/** @var array{id: int, value: float, recorded_at: string, sensor_id: int} $data */
+		$data = (array) $result;
+		return $this->hydrate($data);
 	}
-
+	/** @return array<string> */
 	public function findAll(string $table): array
 	{
 		return $this->findByAll($table);
 	}
+	/** @return array<string,Sensors|string> */
 	public function findWithDevice(int $id): ?array
 	{
 		$sql = "SELECT sensors.*, devices.name AS device_name
