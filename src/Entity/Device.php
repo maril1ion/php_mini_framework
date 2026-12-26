@@ -10,11 +10,10 @@ final class Device implements \JsonSerializable
 		private readonly ?int $id,
 		private readonly string $name,
 		private readonly string $location,
-		private readonly string $status = 'active',
+		private readonly string $status,
 		private readonly string $owner,
 		private readonly ?string $taken_by,
 		private readonly \DateTimeImmutable $created_at
-
 	) {}
 	public function getId(): ?int
 	{
@@ -42,9 +41,9 @@ final class Device implements \JsonSerializable
 	{
 		return $this->taken_by;
 	}
-	public function getCreatedAt()
+	public function getCreatedAt(): string
 	{
-		return $this->created_at->format('Y-m-d H:i:s');
+    return $this->created_at->format('Y-m-d H:i:s');
 	}
 
 	public function jsonSerialize(): array

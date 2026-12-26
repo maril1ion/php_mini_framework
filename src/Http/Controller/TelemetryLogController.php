@@ -60,7 +60,10 @@ final class TelemetryLogController
 		}
 		return Response::json(['message' => 'User created ' . $sensorId], 201);
 	}
-
+	/**
+     * @param array<string, mixed> $params
+     * @return Response
+     */
 	#[Route(path: '/telemetry/sensors/{sensor_id}', methods: ['GET'])]
 	public function findByWithSensors(Request $request, array $params): Response
 	{
@@ -76,7 +79,10 @@ final class TelemetryLogController
 		}
 		return Response::json(['sensors' => $sensors]);
 	}
-
+	/**
+     * @param array<string, mixed> $params
+     * @return Response
+     */
 	#[Route(path: '/telemetry/batch', methods: ['POST'])]
 	public function storeBatch(Request $request, array $params): Response
 	{

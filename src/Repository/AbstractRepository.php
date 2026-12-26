@@ -15,22 +15,31 @@ abstract class AbstractRepository
 		$this->database = $database;
 	}
 	/**
-	 * @return array<string>
-	 */
-	public function getAllowedColumns(array $allowedColumns): array
-	{
-		return $this->allowedColumns = $allowedColumns;
-	}
-	/**
+     * @param array<string> $allowedColumns
+     * @return array<string>
+     */
+    public function setAllowedColumns(array $allowedColumns): array
+    {
+        return $this->allowedColumns = $allowedColumns;
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getAllowedColumns(): array
+    {
+        return $this->allowedColumns;
+    }
+    /**
 	 * @param array<string> $allowedColumns
-	 * @return array<string, mixed>|null
+	 * @return object|null
 	 */
 	public function mapToFind(
 		string $table,
 		mixed $value,
 		string $column,
 		array $allowedColumns,
-	): ?object {
+	): ?object{
 		if (!in_array($column, $allowedColumns, true)) {
 			throw new \InvalidArgumentException("Invalid column name: $column");
 		} else {
@@ -47,7 +56,10 @@ abstract class AbstractRepository
 			return $this->hydrate($userData);
 		}
 	}
-	/** @return array<> */
+	/**
+     * @param array<string> $allowedColumns
+     * @return array<object>
+     */
 	public function mapToFindAll(
 		string $table,
 		mixed $value,

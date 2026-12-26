@@ -19,7 +19,7 @@ final class PdoDeviceRepository extends AbstractRepository implements
 	 */
 	private function allowedColumns(): array
 	{
-		return $this->getAllowedColumns([
+		return $this->setAllowedColumns([
 			'id',
 			'name',
 			'location',

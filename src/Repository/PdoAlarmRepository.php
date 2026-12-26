@@ -19,7 +19,7 @@ final class PdoAlarmRepository extends AbstractRepository implements
 	 */
 	private function allowedColumns(): array
 	{
-		return $this->getAllowedColumns([
+		return $this->setAllowedColumns([
 			'id',
 			'sensor_id',
 			'type',

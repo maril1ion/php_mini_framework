@@ -19,7 +19,7 @@ final class PdoSensorRepository extends AbstractRepository implements
 	 */
 	private function allowedColumns(): array
 	{
-		return $this->getAllowedColumns([
+		return $this->setAllowedColumns([
 			'id',
 			'name',
 			'unit',
@@ -87,17 +87,20 @@ final class PdoSensorRepository extends AbstractRepository implements
 		$data = (array) $result;
 		return $this->hydrate($data);
 	}
+
 	/**
-	 * @return array<string>
-	 */
+     * @return array<\App\Entity\Sensors>
+     */
 	public function findAllByName(string $name): array
 	{
+		/** @var array<\App\Entity\Sensors> */
 		return $this->mapToFindAll(
 			$this->getTableName(),
 			$name,
 			'name',
 			$this->allowedColumns(),
 		);
+
 	}
 
 	public function findByUnit(string $unit): ?Sensors

@@ -19,7 +19,7 @@ final class PdoTelemetryRepository extends AbstractRepository implements
 	 */
 	private function allowedColumns(): array
 	{
-		return $this->getAllowedColumns([
+		return $this->setAllowedColumns([
 			'id',
 			'value',
 			'recorded_at',

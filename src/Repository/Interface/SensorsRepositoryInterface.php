@@ -9,7 +9,10 @@ interface SensorsRepositoryInterface
 
 	public function findById(int $id): ?Sensors;
 	public function findByName(string $name): ?Sensors;
-	/** @return array<string> */
+	/**
+     * @param string $name
+     * @return array<\App\Entity\Sensors>
+     */
 	public function findAllByName(string $name): array;
 	public function findByUnit(string $unit): ?Sensors;
 	public function findByWarning(?float $warning_threshhold): ?Sensors;
